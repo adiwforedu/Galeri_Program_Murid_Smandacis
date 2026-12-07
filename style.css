@@ -1,564 +1,1167 @@
 :root {
-    --bg-color: #f8fafc;
-    --bg-image: radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.25) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.25) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.15) 0px, transparent 50%);
-    --header-bg: #0f172a; /* Warna gelap tegas untuk header */
-    --text-main: #1e293b;
-    --text-muted: #64748b;
-    --border-color: #cbd5e1;
-    --primary: #007aff; /* Warna biru ala iOS */
-    --danger: #ff3b30;  /* Warna merah ala iOS */
-    --app-bg: #ffffff;
+    --primary: #007aff;
+    --primary-glow: rgba(0, 122, 255, 0.35);
+    --header-bg: #0f172a;
+    --cyan: #06b6d4;
+    --navy: #0a1628;
+    --danger: #ef4444;
+    --success: #10b981;
+
+    /* Light / Glass Tokens */
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-bg-strong: rgba(255, 255, 255, 0.88);
+    --glass-border: rgba(255, 255, 255, 0.55);
+    --glass-shadow: 0 12px 32px -8px rgba(10, 22, 40, 0.16);
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --text-on-wallpaper: #ffffff;
+    --surface-modal: #ffffff;
+    --input-bg: #f1f5f9;
+    --border-color: rgba(15, 23, 42, 0.1);
+}
+
+body.dark-theme {
+    --glass-bg: rgba(15, 23, 42, 0.68);
+    --glass-bg-strong: rgba(15, 23, 42, 0.86);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.45);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --text-on-wallpaper: #ffffff;
+    --surface-modal: #0f172a;
+    --input-bg: #1e293b;
+    --border-color: rgba(255, 255, 255, 0.12);
 }
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    min-height: 100%;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text-main);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--navy);
 }
 
 .hidden {
     display: none !important;
 }
 
-body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: var(--bg-color);
-    background-image: var(--bg-image);
-    background-attachment: fixed;
-    color: var(--text-main);
-    min-height: 100vh;
-    overflow-x: hidden;
-    user-select: none; /* Mencegah seleksi teks seperti di HP */
-    -webkit-tap-highlight-color: transparent;
-    display: flex;
-    flex-direction: column;
+/* =========================================
+   WALLPAPER & AMBIENT BACKGROUND
+   ========================================= */
+.app-bg-container {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 38%, #f8fafc 100%);
 }
 
-.app-bg-container {
-    position: relative;
-    flex: 1; /* Penuhi ruang antara header dan footer */
-    width: 100%;
-    margin-top: -30px; /* Selipkan di belakang lengkungan header */
-    margin-bottom: -20px; /* Selipkan di belakang lengkungan footer */
-    padding-top: calc(30px + 2rem); /* Jaga jarak aman ikon dari header */
-    padding-bottom: calc(20px + 1rem); /* Jaga jarak aman ikon dari footer */
-    padding-bottom: calc(20px + 1rem); /* Jaga jarak aman ikon dari footer */
-    overflow: hidden;
+body.dark-theme .app-bg-container {
+    background: linear-gradient(135deg, #020617 0%, #0a192f 50%, #082f49 100%);
 }
+
 #app-bg-image {
     position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
+    inset: 0;
     background-size: cover;
-    background-position: top center;
+    background-position: 50% 0%;
     background-repeat: no-repeat;
-    transition: background-image 0.5s ease, transform 0.1s ease;
-    z-index: 0;
-}
-.app-bg-container.has-image::after {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.15); /* Gelap sangat tipis */
-    backdrop-filter: blur(2px); /* Blur nyaris hilang agar foto sangat jelas */
-    -webkit-backdrop-filter: blur(2px);
+    transition: transform 0.2s ease-out, background-position 0.2s ease-out;
     z-index: 1;
 }
 
-main {
-    flex: 1; /* Penuhi ruang kosong untuk mendorong footer ke bawah */
-    width: 100%;
+.bg-ambient-mesh {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='50%25' stop-color='%23bae6fd'/%3E%3Cstop offset='100%25' stop-color='%23e0f2fe'/%3E%3C/linearGradient%3E%3ClinearGradient id='royal' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23sky)'/%3E%3Cpath d='M0,260 C320,340 540,180 920,250 C1180,295 1320,230 1440,210 L1440,900 L0,900 Z' fill='%23ffffff' fill-opacity='0.78'/%3E%3Cpath d='M0,330 C380,410 680,270 1060,340 C1260,375 1360,330 1440,310 L1440,900 L0,900 Z' fill='%23f8fafc'/%3E%3Cpath d='M980,275 C1150,230 1310,215 1440,235 L1440,285 C1300,260 1140,280 980,305 Z' fill='%23facc15' fill-opacity='0.88'/%3E%3Cpath d='M0,815 C360,765 760,855 1140,805 C1290,785 1380,795 1440,810 L1440,900 L0,900 Z' fill='url(%23royal)'/%3E%3C/svg%3E");
+    background-size: cover;
+    background-position: center;
+    pointer-events: none;
+}
+
+body.dark-theme .bg-ambient-mesh {
+    background-image:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(37, 99, 235, 0.28) 0%, transparent 50%);
+}
+
+.app-bg-container.has-image .bg-ambient-mesh {
+    opacity: 0;
+}
+
+.bg-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: transparent;
+    pointer-events: none;
+}
+
+body.dark-theme .bg-scrim {
+    background: linear-gradient(180deg, rgba(6, 18, 36, 0.22) 0%, rgba(6, 18, 36, 0.38) 100%);
+}
+
+/* =========================================
+   TOP OS STATUS / CONTROL BAR
+   ========================================= */
+.os-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
     display: flex;
-    flex-direction: column;
-    padding-bottom: 0;
-}
-main.hidden { display: none; }
-
-/* Header / Widget */
-.os-header {
-    background-color: var(--header-bg);
-    color: #ffffff;
-    text-align: center;
-    padding: 1.5rem 1.5rem;
-    border-bottom-left-radius: 30px;
-    border-bottom-right-radius: 30px;
-    margin-bottom: 0; /* Margin dihapus, diganti padding di container */
-    
-    /* Bintik putih pada header sesuai permintaan */
-    background-image: radial-gradient(rgba(255, 255, 255, 0.2) 2px, transparent 2px);
-    background-size: 20px 20px;
-    
-    /* Efek embos ke dalam */
-    box-shadow: inset 0 -5px 15px rgba(0,0,0,0.5), 0 8px 15px rgba(0,0,0,0.15);
-    position: relative;
-    z-index: 10;
-}
-
-.date-text {
-    font-size: 0.8rem;
-    color: #cbd5e1;
-    font-weight: 500;
-    margin-bottom: 0.2rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.header-content h1 {
-    font-size: 3.5rem;
-    font-weight: 700;
-    letter-spacing: -1px;
-    margin-bottom: 0.2rem;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.5); /* Embos teks */
-}
-
-.header-content p.header-title {
-    font-size: 1.15rem;
-    color: #ffffff;
-    font-weight: 600;
-    margin-bottom: 0.3rem;
-    letter-spacing: 0.5px;
-}
-
-.header-content p.header-desc {
-    font-size: clamp(0.65rem, 3vw, 0.8rem);
-    color: #94a3b8;
-    font-weight: 500;
-    margin: 0 auto;
-    white-space: nowrap;
-    transition: color 0.3s, text-shadow 0.3s;
-}
-
-/* Pintar: Jika ada gambar background, ubah teks jadi putih dengan bayangan hitam agar selalu terbaca */
-.app-bg-container.has-image .app-label {
-    color: #ffffff !important;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.8), 0 0 8px rgba(0,0,0,0.6) !important;
-}
-
-.admin-mode .header-content {
-    cursor: pointer;
-    border-radius: 12px;
-    padding: 0.5rem;
-    transition: background-color 0.2s;
-}
-.admin-mode .header-content:hover {
-    background-color: rgba(255,255,255,0.1);
-}
-
-.apps-grid {
-    position: relative;
-    z-index: 1; /* Supaya berada di atas efek blur latar belakang */
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-    padding: 1rem;
-    align-content: start;
-    max-width: 700px;
-    margin: 0 auto;
-}
-
-@media (min-width: 600px) {
-    .apps-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 1.5rem;
-        padding: 2rem;
-    }
-}
-
-.app-item {
-    position: relative;
-    display: flex;
-    flex-direction: column;
     align-items: center;
-    text-decoration: none;
-    color: inherit;
-    gap: 0.75rem;
+    justify-content: space-between;
+    padding: 0.85rem 1.25rem;
+    max-width: 1320px;
     width: 100%;
+    margin: 0 auto;
 }
 
-.app-glass {
-    position: relative;
-    width: 100%;
-    max-width: clamp(95px, 28vw, 135px); /* Fix mobile size to prevent huge icons */
-    aspect-ratio: 1;
-    background: rgba(255, 255, 255, 0.5);
+.topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border-radius: clamp(20px, 6vw, 28px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto;
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    padding: 0.4rem 0.9rem 0.4rem 0.45rem;
+    border-radius: 999px;
+    color: #0f172a;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
 }
 
-.app-item:hover .app-glass {
-    transform: translateY(-8px) scale(1.02);
-    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+body.dark-theme .topbar-brand {
+    background: rgba(15, 23, 42, 0.55);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
 }
 
-.app-icon {
-    width: 55%;
-    height: 55%;
-    border-radius: 25%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: clamp(2rem, 6vw, 3.5rem);
-    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
-    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
-}
-
-.app-label {
-    font-size: clamp(0.7rem, 2.8vw, 0.85rem);
-    font-weight: 700;
-    color: var(--text-main);
-    text-align: center;
-    margin-top: 0;
-    width: 100%;
-    max-width: 140px; /* Prevent text from spreading too wide */
-    word-wrap: break-word;
-    line-height: 1.25;
-    transition: color 0.3s ease, text-shadow 0.3s ease;
-}
-
-.admin-mode .app-item {
-    animation: none; /* Hilangkan jiggle lama agar elegan */
-    outline: 2px dashed rgba(0,0,0,0.1);
-}
-.admin-mode .app-item:not(.add-app-btn) .app-glass {
-    border: 2px dashed var(--primary);
-    animation: pulse-border 2s infinite;
-    cursor: grab;
-}
-.admin-mode .app-item:not(.add-app-btn) .app-glass:active {
-    cursor: grabbing;
-}
-.admin-mode .app-item:hover {
-    outline: 2px solid var(--primary);
-}
-
-/* Badge Admin (Jiggle Mode Edit/Delete) */
-.admin-badge {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    background: #ef4444;
-    color: white;
+.brand-badge {
     width: 32px;
     height: 32px;
     border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--cyan));
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 0.9rem;
-    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
-    z-index: 20;
-    transition: transform 0.2s;
-    opacity: 0;
-    transform: scale(0);
+    box-shadow: 0 4px 12px rgba(6, 182, 212, 0.35);
 }
-.admin-badge:hover {
-    transform: scale(1.1);
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
 }
-.admin-mode .admin-badge {
-    opacity: 1; transform: scale(1);
+
+.brand-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
 }
-.badge-delete {
-    top: -5px; left: -5px;
-    background-color: var(--danger);
-    border: 2px solid white;
+
+.brand-sub {
+    font-size: 0.65rem;
+    color: #475569;
+    font-weight: 600;
 }
-.badge-edit {
-    top: -5px; right: -5px;
-    background-color: var(--primary);
-    border: 2px solid white;
+
+body.dark-theme .brand-sub {
+    color: rgba(255, 255, 255, 0.72);
 }
-.badge-edit-header {
-    top: 5rem;
-    left: 1.5rem;
-    right: auto;
-    background-color: var(--primary);
-    border: 2px solid rgba(255,255,255,0.2);
-    width: 45px;
-    height: 45px;
-    font-size: 1.2rem;
-    z-index: 100;
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
-.os-header .badge-edit-header.hidden {
+
+.os-pill-btn {
+    height: 38px;
+    min-width: 38px;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #0f172a;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    transition: all 0.2s ease;
+}
+
+body.dark-theme .os-pill-btn {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(15, 23, 42, 0.55);
+    color: #ffffff;
+}
+
+.os-pill-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px);
+}
+
+.os-pill-btn.admin-btn-active {
+    background: var(--success);
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+}
+
+.btn-label-desktop {
     display: none;
 }
 
-/* Animasi Goyang (Jiggle) ala iOS saat Admin Mode */
-@keyframes jiggle {
-    0% { transform: rotate(-1deg); }
-    50% { transform: rotate(1deg); }
-    100% { transform: rotate(-1deg); }
-}
-.admin-mode .app-icon {
-    animation: jiggle 0.3s infinite;
+/* =========================================
+   MAIN DIGITAL HOME WORKSPACE
+   ========================================= */
+#portal-view {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0.25rem 1rem 1.5rem;
 }
 
-/* Tombol Tambah (Hanya di mode admin) */
-.app-item.add-btn .app-icon {
-    background-color: #e2e8f0;
-    color: var(--text-muted);
-    border: 2px dashed #94a3b8;
-    box-shadow: none;
+.home-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    flex: 1;
 }
-.app-item.add-btn:active .app-icon { transform: scale(0.9); }
 
-.admin-btn {
-    padding: 0.8rem 1.5rem;
-    background: var(--primary);
-    color: white;
-    border-radius: 12px;
-    cursor: pointer;
+/* Widgets Panel */
+.widgets-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.widget-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.clock-widget {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(12, 74, 110, 0.65));
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.clock-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+#clock-display {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+.greeting-pill {
+    font-size: 0.75rem;
     font-weight: 600;
-    transition: transform 0.2s;
-}
-.admin-btn:active { transform: scale(0.95); }
-
-/* Viewer Aplikasi (Iframe) */
-#viewer-view {
-    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-    background: var(--bg-color);
-    z-index: 100;
-    display: flex; flex-direction: column;
-}
-#viewer-view.hidden { display: none; }
-
-.viewer-header {
-    background: var(--app-bg);
-    padding: 1rem;
-    display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid var(--border-color);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-}
-.viewer-header h2 { font-size: 1.1rem; font-weight: 600; flex-grow: 1; text-align: center; }
-.btn-text {
-    background: none; border: none;
-    color: var(--primary); font-size: 1rem; font-weight: 500;
-    cursor: pointer; padding: 0.5rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.22);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #e0f2fe;
 }
 
-.iframe-container { flex-grow: 1; width: 100%; background: #fff; position: relative; }
-#app-iframe { width: 100%; height: 100%; border: none; }
-
-/* Modals */
-.modal-overlay {
-    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-    background: rgba(0,0,0,0.4); backdrop-filter: blur(3px);
-    z-index: 1000; display: flex; align-items: center; justify-content: center;
-    transition: opacity 0.3s ease;
-}
-.modal-overlay.hidden { opacity: 0; pointer-events: none; }
-
-.modal-content {
-    background: #ffffff;
-    width: 90%; max-width: 340px;
-    padding: 2rem;
-    border-radius: 20px; /* ala iOS */
-    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
-    transform: scale(1); transition: transform 0.3s ease;
-}
-.modal-overlay.hidden .modal-content { transform: scale(0.9); }
-
-.modal-icon { font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem; }
-.modal-icon.danger { color: var(--danger); }
-.modal-content h3 { font-size: 1.3rem; margin-bottom: 0.5rem; font-weight: 600; }
-.modal-content p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; }
-
-.form-group { margin-bottom: 1rem; text-align: left; }
-.form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.3rem; }
-.form-group input {
-    width: 100%; padding: 0.8rem;
-    background: #f1f5f9; border: 1px solid var(--border-color);
-    border-radius: 10px; font-family: inherit; font-size: 0.9rem;
-    /* Efek input embos ke dalam */
-    box-shadow: inset 1px 1px 3px rgba(0,0,0,0.05);
-}
-.form-group input:focus { outline: none; border-color: var(--primary); background: #ffffff; }
-
-#admin-email,
-#admin-password {
-    width: 100%; padding: 1rem 1.2rem; text-align: left;
-    background: #f1f5f9; border: 1px solid var(--border-color);
-    border-radius: 10px; font-family: inherit; font-size: 1rem; margin-bottom: 1rem;
-    box-shadow: inset 1px 1px 3px rgba(0,0,0,0.05);
-    color: var(--text-main);
-}
-#admin-email {
-    margin-bottom: 0.5rem; /* jarak lebih dekat ke password */
+.date-text {
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-weight: 500;
 }
 
-/* Tombol Modal */
-.btn-primary {
-    background: var(--primary); color: white; border: none;
-    padding: 0.8rem; border-radius: 12px; font-weight: 600; font-family: inherit;
-    cursor: pointer; box-shadow: 0 4px 6px rgba(0, 122, 255, 0.2);
+/* Identity Widget */
+.identity-widget {
+    position: relative;
 }
-.btn-danger {
-    background: var(--danger); color: white; border: none;
-    padding: 0.8rem; border-radius: 12px; font-weight: 600; font-family: inherit;
-    cursor: pointer; box-shadow: 0 4px 6px rgba(255, 59, 48, 0.2);
-}
-.btn-secondary {
-    background: #e2e8f0; color: var(--text-main); border: none;
-    padding: 0.8rem; border-radius: 12px; font-weight: 600; font-family: inherit;
+
+.admin-mode .identity-widget {
     cursor: pointer;
+    border: 2px dashed var(--primary);
 }
 
-.full-width { width: 100%; }
-.mt-3 { margin-top: 1rem; } .mt-4 { margin-top: 1.5rem; }
-.text-center { text-align: center; }
-.error-text { color: var(--danger); font-size: 0.85rem; margin-bottom: 1rem; }
-
-.modal-actions-column { display: flex; flex-direction: column; gap: 0.5rem; }
-.modal-actions-row { display: flex; gap: 0.8rem; }
-.modal-actions-row button { flex: 1; }
-
-/* Animasi dan Tampilan Sedang Dikembangkan */
-@keyframes blink {
-    0% { opacity: 1; }
-    50% { opacity: 0.1; }
-    100% { opacity: 1; }
+.admin-mode .identity-widget:hover {
+    transform: translateY(-2px);
 }
-.blinking-text {
-    animation: blink 1.2s infinite;
-    color: #ea580c; /* Warna orange peringatan */
+
+.identity-badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+}
+
+.school-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    margin-top: 1rem;
-    margin-bottom: 0.5rem;
-    font-size: clamp(0.9rem, 3.5vw, 1.1rem);
-    text-shadow: 1px 1px 0px rgba(255,255,255,0.8);
-}
-@keyframes hammer-hit {
-    0% { transform: rotate(0deg); }
-    15% { transform: rotate(-20deg); } /* Tarik palu ke belakang */
-    30% { transform: rotate(35deg); }  /* Pukul roda gigi! */
-    40% { transform: rotate(35deg); }  /* Tahan sedikit saat memukul */
-    60% { transform: rotate(0deg); }   /* Kembali ke posisi awal */
-    100% { transform: rotate(0deg); }
-}
-.hammer-animate {
-    transform-origin: bottom left; /* Sumbu putar di ujung gagang palu */
-    animation: hammer-hit 1s ease-in-out infinite;
-}
-.construction-icon {
-    font-size: clamp(2rem, 8vw, 3rem); /* Diperkecil agar tidak menabrak teks */
-    color: #475569;
-    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--primary);
+    background: rgba(0, 122, 255, 0.12);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
 }
 
-/* Tombol Mode Tema */
-.theme-btn {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    background: var(--app-bg);
-    border: 1px solid var(--border-color);
+body.dark-theme .school-chip {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.15);
+}
+
+.apps-count-chip {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--border-color);
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+}
+
+.header-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
     color: var(--text-main);
-    width: 45px;
-    height: 45px;
+    line-height: 1.25;
+}
+
+.header-desc {
+    margin-top: 0.35rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.admin-edit-hint {
+    display: none;
+    margin-top: 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--primary);
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.admin-mode .admin-edit-hint {
+    display: flex;
+}
+
+/* =========================================
+   SEARCH BAR (SPOTLIGHT / LAUNCHER)
+   ========================================= */
+.launcher-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    flex: 1;
+}
+
+.search-bar-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 0.2rem 0.9rem;
+    box-shadow: var(--glass-shadow);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.search-bar-wrapper:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-glow), var(--glass-shadow);
+}
+
+.search-icon {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-right: 0.65rem;
+}
+
+#app-search-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 0.72rem 0;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text-main);
+    outline: none;
+}
+
+#app-search-input::placeholder {
+    color: var(--text-muted);
+}
+
+.clear-search-btn {
+    background: var(--border-color);
+    border: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.75rem;
+}
+
+/* =========================================
+   MODULAR APP GRID (ROUNDED SQUIRCLES)
+   ========================================= */
+.apps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.15rem 0.75rem;
+    align-items: start;
+}
+
+.app-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    padding: 0.95rem 0.6rem;
+    box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.08);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.app-item:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 14px 28px -6px rgba(0, 122, 255, 0.16);
+}
+
+.app-item:active {
+    transform: scale(0.94);
+}
+
+.app-glass {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 24px -6px rgba(6, 18, 36, 0.35);
+}
+
+.app-icon {
+    width: 100%;
+    height: 100%;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 1.55rem;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.app-label {
+    margin-top: 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.25;
+    max-width: 96px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+/* Admin Badges on App Icons */
+.admin-badge {
+    position: absolute;
+    top: -6px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
-    cursor: pointer;
-    z-index: 50;
-    box-shadow: 3px 3px 6px rgba(0,0,0,0.1), -3px -3px 6px rgba(255,255,255,0.8);
-    transition: all 0.3s ease;
-}
-.theme-btn:active {
-    transform: scale(0.9);
+    font-size: 0.68rem;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+    z-index: 5;
 }
 
-/* Mode Gelap (Dark Mode) Overrides */
-body.dark-theme {
-    --bg-color: #0f172a;
-    --bg-image: radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.15) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.15) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
-    --header-bg: #020617;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --border-color: #334155;
-    --app-bg: #1e293b;
+.badge-edit {
+    right: -6px;
+    background: var(--primary);
 }
 
-body.dark-theme .app-glass {
-    background: rgba(30, 41, 59, 0.5);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-}
-body.dark-theme .app-item:hover .app-glass {
-    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-}
-body.dark-theme .admin-mode .app-item {
-    outline-color: rgba(255,255,255,0.1);
-}
-body.dark-theme {
-    --bg-color: #0f172a;
-    --app-bg: rgba(30, 41, 59, 0.7);
-    --text-main: #f1f5f9;
-    --border-color: rgba(255, 255, 255, 0.1);
+.badge-delete {
+    left: -6px;
+    background: var(--danger);
 }
 
-.admin-btn {
-    left: 1.5rem;
-    right: auto;
-}
-.admin-btn-active {
-    background-color: #ef4444;
-    color: white;
-    border-color: transparent;
-}
-.admin-btn-extra {
-    top: 8.5rem;
-    left: 1.5rem;
-    right: auto;
-}
-body.dark-theme .os-dock {
-    background: rgba(30, 41, 59, 0.85);
-    border-color: rgba(255,255,255,0.1);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
-}
-body.dark-theme .modal-content {
-    background: var(--app-bg);
-    box-shadow: 0 15px 35px rgba(0,0,0,0.6);
-}
-body.dark-theme .form-group input,
-body.dark-theme #admin-password {
-    background: #0f172a;
-    box-shadow: inset 2px 2px 5px rgba(0,0,0,0.4), inset -1px -1px 3px rgba(255,255,255,0.05);
-    color: white;
-}
-body.dark-theme .btn-secondary {
-    background: #334155;
-    color: white;
-}
-
-body.dark-theme .theme-btn {
-    box-shadow: 3px 3px 6px rgba(0,0,0,0.3), -2px -2px 5px rgba(255,255,255,0.05);
-}
-
-.os-footer {
-    background-color: var(--header-bg);
-    color: #cbd5e1;
+.search-empty {
     text-align: center;
-    padding: 0.75rem 1.5rem;
-    margin-top: auto;
+    padding: 2.5rem 1rem;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    border-radius: 24px;
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+}
+
+.search-empty i {
+    font-size: 2rem;
+    color: var(--primary);
+    margin-bottom: 0.6rem;
+}
+
+.search-empty p {
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.search-empty span {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* =========================================
+   FLOATING DOCK
+   ========================================= */
+.os-dock-wrapper {
+    margin-top: 1.75rem;
+    display: flex;
+    justify-content: center;
+}
+
+.os-dock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.65rem 1rem;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 26px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.dock-item {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 1.25rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.dock-item:hover {
+    transform: translateY(-6px) scale(1.1);
+}
+
+/* Footer */
+.os-footer {
+    margin-top: 2rem;
+    text-align: center;
     font-size: 0.8rem;
     font-weight: 500;
-    
-    /* Styling ala Header (dibalik untuk bawah) */
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-    background-size: 15px 15px;
-    box-shadow: inset 0 5px 15px rgba(0,0,0,0.4), 0 -4px 15px rgba(0,0,0,0.1);
+    color: var(--text-muted);
+    padding: 0.75rem 1rem 5.5rem;
+}
+
+/* =========================================
+   MOBILE BOTTOM NAVIGATION BAR
+   ========================================= */
+.mobile-bottom-nav {
+    position: fixed;
+    bottom: 0.75rem;
+    left: 0.85rem;
+    right: 0.85rem;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 0.45rem 0.35rem;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+
+.mob-nav-item {
+    background: transparent;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+    padding: 0.35rem 0.25rem;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 16px;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.mob-nav-item i {
+    font-size: 1.05rem;
+}
+
+.mob-nav-item.active {
+    color: var(--primary);
+}
+
+@media (min-width: 960px) {
+    .mobile-bottom-nav {
+        display: none;
+    }
+    .os-footer {
+        padding-bottom: 1.25rem;
+    }
+}
+
+/* =========================================
+   RESPONSIVE: TABLET & DESKTOP WORKSPACE
+   ========================================= */
+@media (min-width: 600px) {
+    .apps-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.35rem 1rem;
+    }
+    .btn-label-desktop {
+        display: inline;
+    }
+}
+
+@media (min-width: 960px) {
+    .os-topbar {
+        padding: 1.15rem 2rem;
+    }
+
+    #portal-view {
+        padding: 0.5rem 2rem 2rem;
+    }
+
+    .home-workspace {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 2rem;
+        align-items: start;
+        margin-top: 0.5rem;
+    }
+
+    .widgets-panel {
+        position: sticky;
+        top: 5.5rem;
+        gap: 1.1rem;
+    }
+
+    #clock-display {
+        font-size: 3rem;
+    }
+
+    .apps-grid {
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+        gap: 1.65rem 1.25rem;
+    }
+
+    .app-glass {
+        width: 82px;
+        height: 82px;
+        border-radius: 24px;
+    }
+
+    .app-icon {
+        border-radius: 19px;
+        font-size: 1.75rem;
+    }
+
+    .app-label {
+        font-size: 0.84rem;
+        max-width: 110px;
+    }
+}
+
+/* =========================================
+   VIEWER APLIKASI (IFRAME + FALLBACK)
+   ========================================= */
+#viewer-view {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--surface-modal);
+    display: flex;
+    flex-direction: column;
+}
+
+.viewer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: var(--header-bg);
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.viewer-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 60%;
+}
+
+.btn-viewer-nav {
+    background: rgba(255, 255, 255, 0.14);
+    border: none;
+    color: #ffffff;
+    padding: 0.45rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+}
+
+.iframe-container {
     position: relative;
-    z-index: 10;
+    flex: 1;
+    width: 100%;
+    background: #ffffff;
+}
+
+#app-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+#iframe-fallback {
+    position: absolute;
+    inset: 0;
+    background: var(--surface-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.fallback-card {
+    text-align: center;
+    max-width: 340px;
+}
+
+.fallback-card i {
+    font-size: 2.5rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+}
+
+.fallback-card p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin: 0.5rem 0 1.25rem;
+}
+
+/* =========================================
+   MODALS & ADMIN FORMS
+   ========================================= */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(2, 6, 23, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    overflow-y: auto;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface-modal);
+    color: var(--text-main);
+    border-radius: 24px;
+    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+}
+
+.modal-content.modal-sm {
+    max-width: 360px;
+}
+
+.modal-content.modal-lg {
+    max-width: 520px;
+}
+
+.modal-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+
+.modal-header-bar h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.icon-preview-mini {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.modal-icon-circle {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(0, 122, 255, 0.12);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    margin: 0 auto 0.85rem;
+}
+
+.modal-icon-circle.danger {
+    background: rgba(239, 68, 68, 0.12);
+    color: var(--danger);
+}
+
+.modal-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0.35rem 0 1.25rem;
+    line-height: 1.45;
+}
+
+.settings-section {
+    padding-top: 1rem;
+    margin-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.settings-section h4 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary);
+    margin-bottom: 0.75rem;
+}
+
+.form-group {
+    margin-bottom: 0.9rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: var(--text-main);
+}
+
+.form-group input[type="text"],
+.form-group input[type="url"],
+.form-group input[type="email"],
+.form-group input[type="password"] {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.color-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.color-input-wrap input[type="color"] {
+    width: 42px;
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+}
+
+.color-settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.color-setting-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--input-bg);
+    padding: 0.55rem 0.75rem;
+    border-radius: 12px;
+}
+
+.color-setting-item input[type="color"] {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.color-setting-item label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.bg-controls-box {
+    background: var(--input-bg);
+    padding: 0.85rem;
+    border-radius: 14px;
+    margin-top: 0.75rem;
+}
+
+.range-group {
+    margin-bottom: 0.65rem;
+}
+
+.range-group:last-child {
+    margin-bottom: 0;
+}
+
+.range-group label {
+    font-size: 0.78rem;
+    margin-bottom: 0.2rem;
+}
+
+.range-group input[type="range"] {
+    width: 100%;
+}
+
+.form-hint {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 0.35rem;
+}
+
+.error-text {
+    color: var(--danger);
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-top: 0.5rem;
+}
+
+/* Buttons */
+.btn-primary, .btn-secondary, .btn-danger {
+    padding: 0.72rem 1.15rem;
+    border-radius: 12px;
+    border: none;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.15s;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.btn-secondary {
+    background: var(--input-bg);
+    color: var(--text-main);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: #ffffff;
+}
+
+.btn-sm {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.8rem;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.modal-actions-row {
+    display: flex;
+    gap: 0.6rem;
+    justify-content: flex-end;
+}
+
+.modal-actions-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.mt-2 { margin-top: 0.5rem; }
+.mt-3 { margin-top: 0.75rem; }
+.mt-4 { margin-top: 1rem; }
+
+/* Construction Modal */
+.construction-icon {
+    font-size: 2.2rem;
+    color: var(--primary);
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+/* Toast Notifications */
+.toast-container {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.toast {
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(16px);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary);
+    padding: 0.75rem 1.1rem;
+    border-radius: 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    animation: slideInToast 0.25s ease-out;
+}
+
+.toast.toast-success { border-left-color: var(--success); }
+.toast.toast-error { border-left-color: var(--danger); }
+
+@keyframes slideInToast {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
 }

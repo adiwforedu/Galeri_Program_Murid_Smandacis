@@ -21,11 +21,13 @@ try {
 
 let apps = [];
 let isAdmin = false;
+let searchQuery = '';
 let portalTheme = { primary: '#007aff', header: '#0f172a' };
 
 // Elemen DOM
 const appsContainer = document.getElementById('apps-container');
 const btnAdminToggle = document.getElementById('btn-admin-toggle');
+const btnAdminSettings = document.getElementById('btn-admin-settings');
 const clockDisplay = document.getElementById('clock-display');
 const passwordModal = document.getElementById('password-modal');
 const appFormModal = document.getElementById('app-form-modal');
@@ -35,6 +37,9 @@ const viewerView = document.getElementById('viewer-view');
 const appIframe = document.getElementById('app-iframe');
 const viewerTitle = document.getElementById('viewer-title');
 const themeToggle = document.getElementById('theme-toggle');
+const searchInput = document.getElementById('app-search-input');
+const btnClearSearch = document.getElementById('btn-clear-search');
+const searchEmptyState = document.getElementById('search-empty-state');
 
 function init() {
     loadGlobalTheme();
@@ -44,9 +49,23 @@ function init() {
     loadGlobalSettings();
     
     // Tampilkan animasi loading
-    appsContainer.innerHTML = '<div style="color: var(--text-main); text-align: center; grid-column: 1/-1; margin-top: 3rem;"><i class="fa-solid fa-spinner fa-spin fa-2x"></i><p class="mt-3" style="opacity:0.7">Menyambungkan ke database...</p></div>';
+    appsContainer.innerHTML = '<div style="color: #ffffff; text-align: center; grid-column: 1/-1; margin-top: 2rem;"><i class="fa-solid fa-spinner fa-spin fa-2x"></i><p class="mt-3" style="opacity:0.8">Menyambungkan ke database...</p></div>';
     
-    setTimeout(loadApps, 500); // Simulasi delay halus
+    setTimeout(loadApps, 400);
+}
+
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+    }, 3000);
 }
 
 function loadApps() {
@@ -71,7 +90,6 @@ function loadApps() {
             });
             renderApps();
         } else {
-            // Jika database kosong, tampilkan data default (TIDAK disave ke firebase otomatis karena belum login)
             apps = [
                 { id: 'app-1', name: 'Pembentukan Karakter Gapura Panca Waluya', url: 'https://example.com/gapura', icon: 'fa-solid fa-hands-holding-child', color: '#f59e0b' },
                 { id: 'app-2', name: 'Nadi Hijau', url: 'https://example.com/nadihijau', icon: 'fa-solid fa-leaf', color: '#10b981' },
@@ -94,9 +112,9 @@ function showFirebaseError() {
     ];
     
     appsContainer.innerHTML = `
-        <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; padding: 1rem; border-radius: 12px; text-align: center; grid-column: 1/-1; margin-bottom: 1rem;">
+        <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #ffffff; padding: 1rem; border-radius: 16px; text-align: center; grid-column: 1/-1; margin-bottom: 1rem;">
             <b><i class="fa-solid fa-triangle-exclamation"></i> Menunggu Konfigurasi Firebase</b><br>
-            <span style="font-size:0.85rem">Aplikasi saat ini menampilkan data sementara (preview). Untuk menyimpan secara dinamis, masukkan <b>databaseURL</b> Firebase Anda di file script.js</span>
+            <span style="font-size:0.85rem">Aplikasi saat ini menampilkan data sementara (preview).</span>
         </div>
     `;
     renderApps(true);
@@ -115,8 +133,9 @@ function loadGlobalSettings() {
         const data = snapshot.val();
         if (data) {
             if (data.title) {
-                const isEditing = document.getElementById('header-title-text').innerHTML.includes('fa-pen');
-                document.getElementById('header-title-text').innerHTML = data.title + (isEditing ? ' <i class="fa-solid fa-pen" style="font-size: 0.8rem; margin-left: 0.5rem; color: rgba(255,255,255,0.7);"></i>' : '');
+                const titleEl = document.getElementById('header-title-text');
+                const isEditing = titleEl.innerHTML.includes('fa-pen');
+                titleEl.innerHTML = data.title + (isEditing ? ' <i class="fa-solid fa-pen" style="font-size: 0.8rem; margin-left: 0.5rem; opacity: 0.7;"></i>' : '');
             }
             if (data.desc) document.getElementById('header-desc-text').textContent = data.desc;
         }
@@ -126,9 +145,10 @@ function loadGlobalSettings() {
         const data = snapshot.val();
         if (data && data.text) {
             const footer = document.getElementById('footer-text');
-            if(footer) footer.innerHTML = data.text;
+            if (footer) footer.innerHTML = data.text;
         }
     });
+
     database.ref('settings/theme').on('value', (snapshot) => {
         const data = snapshot.val();
         if (data) {
@@ -174,41 +194,82 @@ function initTheme() {
 function startClock() {
     const updateTime = () => {
         const now = new Date();
-        const hrs = now.getHours().toString().padStart(2, '0');
+        const hour = now.getHours();
+        const hrs = hour.toString().padStart(2, '0');
         const mins = now.getMinutes().toString().padStart(2, '0');
         clockDisplay.textContent = `${hrs}:${mins}`;
         
         const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
         document.getElementById('date-display').textContent = now.toLocaleDateString('id-ID', options);
+
+        const greetingEl = document.getElementById('greeting-text');
+        if (greetingEl) {
+            if (hour < 11) greetingEl.textContent = 'Selamat Pagi';
+            else if (hour < 15) greetingEl.textContent = 'Selamat Siang';
+            else if (hour < 18) greetingEl.textContent = 'Selamat Sore';
+            else greetingEl.textContent = 'Selamat Malam';
+        }
     };
     updateTime();
     setInterval(updateTime, 60000);
 }
 
+function renderDock() {
+    if (!appsDock) return;
+    appsDock.innerHTML = '';
+    const dockApps = apps.slice(0, 4);
+    if (dockApps.length === 0) {
+        appsDock.parentElement.classList.add('hidden');
+        return;
+    }
+    appsDock.parentElement.classList.remove('hidden');
+
+    dockApps.forEach(app => {
+        const dockItem = document.createElement('div');
+        dockItem.className = 'dock-item';
+        dockItem.style.backgroundColor = app.color || '#3b82f6';
+        dockItem.title = app.name;
+        dockItem.innerHTML = `<i class="${app.icon || 'fa-solid fa-globe'}"></i>`;
+        dockItem.addEventListener('click', () => openApp(app));
+        appsDock.appendChild(dockItem);
+    });
+}
+
 function renderApps(append = false) {
     if (!append) appsContainer.innerHTML = '';
-    
-    apps.forEach(app => {
+
+    const countBadge = document.getElementById('app-count-badge');
+    if (countBadge) countBadge.textContent = `${apps.length} Program`;
+
+    const query = searchQuery.trim().toLowerCase();
+    const filteredApps = query
+        ? apps.filter(app => (app.name || '').toLowerCase().includes(query))
+        : apps;
+
+    if (searchEmptyState) {
+        searchEmptyState.classList.toggle('hidden', filteredApps.length > 0 || isAdmin);
+    }
+
+    filteredApps.forEach(app => {
         const item = document.createElement('div');
         item.className = 'app-item';
         item.setAttribute('data-id', app.id);
         
         item.innerHTML = `
-                <div class="app-glass">
-                    ${isAdmin ? `
-                        <div class="admin-badge badge-edit" onclick="editApp('${app.id}'); event.preventDefault();"><i class="fa-solid fa-pen"></i></div>
-                        <div class="admin-badge badge-delete" onclick="deleteApp('${app.id}'); event.preventDefault();"><i class="fa-solid fa-trash"></i></div>
-                    ` : ''}
-                    <div class="app-icon" style="background-color: ${app.color || '#3b82f6'}">
-                        <i class="${app.icon || 'fa-solid fa-globe'}"></i>
-                    </div>
+            <div class="app-glass">
+                ${isAdmin ? `
+                    <div class="admin-badge badge-edit" onclick="editApp('${app.id}', event);"><i class="fa-solid fa-pen"></i></div>
+                    <div class="admin-badge badge-delete" onclick="deleteApp('${app.id}'); event.stopPropagation();"><i class="fa-solid fa-trash"></i></div>
+                ` : ''}
+                <div class="app-icon" style="background-color: ${app.color || '#3b82f6'}">
+                    <i class="${app.icon || 'fa-solid fa-globe'}"></i>
                 </div>
-                <p class="app-label">${app.name}</p>
-            `;
+            </div>
+            <p class="app-label">${app.name}</p>
+        `;
         
         item.addEventListener('click', (e) => {
-            if (e.target.closest('.admin-badge')) return; // Abaikan jika klik tombol edit
-            
+            if (e.target.closest('.admin-badge')) return;
             if (isAdmin) {
                 editApp(app.id, e);
                 return;
@@ -224,7 +285,7 @@ function renderApps(append = false) {
         addBtn.className = 'app-item add-app-btn';
         addBtn.setAttribute('data-id', 'add-new-app');
         addBtn.innerHTML = `
-            <div class="app-glass" style="border: 2px dashed var(--border-color); background: transparent; box-shadow: none;">
+            <div class="app-glass" style="border: 2px dashed rgba(255,255,255,0.5); background: rgba(255,255,255,0.1); box-shadow: none;">
                 <div class="app-icon" style="background-color: var(--primary);"><i class="fa-solid fa-plus"></i></div>
             </div>
             <p class="app-label">Tambah Aplikasi</p>
@@ -232,14 +293,14 @@ function renderApps(append = false) {
         addBtn.addEventListener('click', () => editApp(null));
         appsContainer.appendChild(addBtn);
     }
-    
-    // SortableJS init
-    if (isAdmin && typeof Sortable !== 'undefined') {
+
+    // SortableJS init (hanya saat tidak sedang mencari)
+    if (isAdmin && !query && typeof Sortable !== 'undefined') {
         if (window.sortableInstance) window.sortableInstance.destroy();
         window.sortableInstance = new Sortable(appsContainer, {
             animation: 150,
-            filter: '.add-app-btn', // Jangan biarkan tombol tambah digeser
-            onEnd: function (evt) {
+            filter: '.add-app-btn',
+            onEnd: function () {
                 const itemEls = appsContainer.querySelectorAll('.app-item');
                 let updates = {};
                 let currentOrder = 0;
@@ -251,6 +312,7 @@ function renderApps(append = false) {
                 });
                 if (database && !firebaseConfig.databaseURL.includes("dummy-preview-only")) {
                     database.ref().update(updates);
+                    showToast('Urutan aplikasi diperbarui', 'success');
                 }
             }
         });
@@ -268,14 +330,14 @@ function openApp(app) {
     
     let finalUrl = app.url;
     
-    // Auto-convert Looker Studio URLs to embed mode to bypass X-Frame-Options
-    if (finalUrl.includes('lookerstudio.google.com/reporting/')) {
+    // Auto-convert Looker Studio & Data Studio URLs to embed mode to bypass X-Frame-Options
+    if ((finalUrl.includes('lookerstudio.google.com') || finalUrl.includes('datastudio.google.com')) && finalUrl.includes('/reporting/') && !finalUrl.includes('/embed/')) {
         finalUrl = finalUrl.replace('/reporting/', '/embed/reporting/');
     }
     
     appIframe.src = finalUrl;
     viewerTitle.textContent = app.name;
-    document.getElementById('btn-open-external').href = finalUrl; // Update link kompas
+    document.getElementById('btn-open-external').href = finalUrl;
     portalView.classList.add('hidden');
     viewerView.classList.remove('hidden');
     document.getElementById('iframe-fallback').classList.add('hidden');
@@ -286,23 +348,40 @@ function openApp(app) {
     };
 }
 
+function updateFormPreview() {
+    const iconVal = document.getElementById('form-icon').value || 'fa-solid fa-globe';
+    const colorVal = document.getElementById('form-color').value || '#007aff';
+    const preview = document.getElementById('form-icon-preview');
+    if (preview) {
+        preview.style.backgroundColor = colorVal;
+        preview.innerHTML = `<i class="${iconVal}"></i>`;
+    }
+}
+
 function editApp(id, event) {
     if (event) event.stopPropagation();
     
     const app = id ? apps.find(a => a.id === id) : null;
+    document.getElementById('form-modal-title').textContent = app ? 'Edit Aplikasi' : 'Tambah Aplikasi';
     document.getElementById('form-id').value = app ? app.id : '';
     document.getElementById('form-name').value = app ? app.name : '';
     document.getElementById('form-url').value = app ? (app.url === '#' ? '' : app.url) : '';
     document.getElementById('form-icon').value = app ? app.icon : 'fa-solid fa-globe';
-    document.getElementById('form-color').value = app ? app.color : '#007aff';
+    const color = app && app.color ? app.color : '#007aff';
+    document.getElementById('form-color').value = color;
+    const picker = document.getElementById('form-color-picker');
+    if (picker && /^#[0-9A-Fa-f]{6}$/.test(color)) picker.value = color;
     
+    updateFormPreview();
     document.getElementById('btn-delete-app').classList.toggle('hidden', !app);
     appFormModal.classList.remove('hidden');
 }
 
 function deleteApp(id) {
-    const deleteModal = document.getElementById('delete-modal');
+    const app = apps.find(a => a.id === id);
     document.getElementById('delete-app-id').value = id;
+    const nameEl = document.getElementById('delete-app-name');
+    if (nameEl) nameEl.textContent = app ? app.name : 'ini';
     deleteModal.classList.remove('hidden');
 }
 
@@ -316,7 +395,6 @@ function saveAppForm() {
     };
     
     if (!database || firebaseConfig.databaseURL.includes("dummy-preview-only")) {
-        // Fallback untuk mode preview
         if (id) {
             const idx = apps.findIndex(a => a.id === id);
             if (idx !== -1) {
@@ -329,16 +407,19 @@ function saveAppForm() {
         }
         appFormModal.classList.add('hidden');
         renderApps();
+        showToast('Aplikasi disimpan (mode preview)', 'success');
         return;
     }
 
     if (id) {
         newApp.id = id;
         database.ref('apps/' + id).set(newApp);
+        showToast('Perubahan aplikasi disimpan', 'success');
     } else {
         const newRef = database.ref('apps').push();
         newApp.id = newRef.key;
         database.ref('apps/' + newRef.key).set(newApp);
+        showToast('Aplikasi baru ditambahkan', 'success');
     }
     
     appFormModal.classList.add('hidden');
@@ -349,7 +430,6 @@ function authenticateAdmin() {
     const pwd = document.getElementById('admin-password').value;
     
     if (!database || firebaseConfig.databaseURL.includes("dummy-preview-only")) {
-        // Fallback untuk preview tanpa Firebase Auth
         if (pwd === "admin123") {
             enableAdminMode();
         } else {
@@ -358,7 +438,6 @@ function authenticateAdmin() {
         return;
     }
     
-    // Auth sungguhan via Firebase
     firebase.auth().signInWithEmailAndPassword(email, pwd)
         .then(() => enableAdminMode())
         .catch((error) => {
@@ -377,26 +456,67 @@ function enableAdminMode() {
     passwordModal.classList.add('hidden');
     portalView.classList.add('admin-mode');
     
-    btnAdminToggle.innerHTML = `<i class="fa-solid fa-check"></i>`;
+    btnAdminToggle.innerHTML = `<i class="fa-solid fa-check"></i><span class="btn-label-desktop">Selesai</span>`;
     btnAdminToggle.classList.add('admin-btn-active');
+    if (btnAdminSettings) btnAdminSettings.classList.remove('hidden');
     
-    // Tampilkan tooltip ke header
     const headerTitle = document.getElementById('header-title-text');
     if (!headerTitle.innerHTML.includes('fa-pen')) {
-        headerTitle.innerHTML += ' <i class="fa-solid fa-pen" style="font-size: 0.8rem; margin-left: 0.5rem; color: rgba(255,255,255,0.7);"></i>';
+        headerTitle.innerHTML += ' <i class="fa-solid fa-pen" style="font-size: 0.8rem; margin-left: 0.5rem; opacity: 0.7;"></i>';
     }
     
-    // Jika database kosong, simpan aplikasi bawaan secara permanen
     if (apps.length > 0 && apps[0].id === 'app-1' && database) {
         apps.forEach(app => {
             database.ref('apps/' + app.id).set(app).catch(e => console.error(e));
         });
     }
     
+    showToast('Mode Admin aktif', 'success');
     renderApps(); 
 }
 
+function openMasterSettings() {
+    let cleanTitle = document.getElementById('header-title-text').innerHTML.replace(/ <i class="fa-solid fa-pen".*<\/i>/, '');
+    document.getElementById('master-header-title').value = cleanTitle;
+    document.getElementById('master-header-desc').value = document.getElementById('header-desc-text').textContent;
+    
+    const footerEl = document.getElementById('footer-text');
+    document.getElementById('master-footer-text').value = footerEl ? footerEl.innerHTML : '';
+    
+    document.getElementById('master-primary-color').value = portalTheme.primary || '#007aff';
+    document.getElementById('master-header-color').value = portalTheme.header || '#0f172a';
+    
+    if (portalTheme.bgImage) {
+        document.getElementById('bg-pos-controls').classList.remove('hidden');
+        document.getElementById('master-bg-pos-y').value = portalTheme.bgPosY !== undefined ? portalTheme.bgPosY : 0;
+        document.getElementById('master-bg-pos-x').value = portalTheme.bgPosX !== undefined ? portalTheme.bgPosX : 50;
+        document.getElementById('master-bg-scale').value = portalTheme.bgScale !== undefined ? portalTheme.bgScale : 100;
+    } else {
+        document.getElementById('bg-pos-controls').classList.add('hidden');
+    }
+    
+    document.getElementById('master-settings-modal').classList.remove('hidden');
+}
+
 function setupEventListeners() {
+    // Search Bar Real-Time
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            if (btnClearSearch) btnClearSearch.classList.toggle('hidden', !searchQuery);
+            renderApps();
+        });
+    }
+    if (btnClearSearch) {
+        btnClearSearch.addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            btnClearSearch.classList.add('hidden');
+            renderApps();
+            searchInput.focus();
+        });
+    }
+
     // Viewer Back
     document.getElementById('btn-back').addEventListener('click', () => {
         viewerView.classList.add('hidden');
@@ -407,7 +527,6 @@ function setupEventListeners() {
     // Admin Toggle
     btnAdminToggle.addEventListener('click', () => {
         if (isAdmin) {
-            // Langsung Logout jika klik Ceklis
             isAdmin = false;
             try {
                 if (window.firebase && firebase.auth && !firebaseConfig.databaseURL.includes("dummy-preview-only")) {
@@ -416,13 +535,14 @@ function setupEventListeners() {
             } catch(e) { console.error("SignOut error", e); }
             portalView.classList.remove('admin-mode');
             
-            btnAdminToggle.innerHTML = `<i class="fa-solid fa-pen"></i>`;
+            btnAdminToggle.innerHTML = `<i class="fa-solid fa-pen"></i><span class="btn-label-desktop">Admin</span>`;
             btnAdminToggle.classList.remove('admin-btn-active');
+            if (btnAdminSettings) btnAdminSettings.classList.add('hidden');
             
-            // Hapus ikon pensil dari header
             const headerTitle = document.getElementById('header-title-text');
             headerTitle.innerHTML = headerTitle.innerHTML.replace(/ <i class="fa-solid fa-pen".*<\/i>/, '');
             
+            showToast('Keluar dari Mode Admin', 'info');
             renderApps();
         } else {
             passwordModal.classList.remove('hidden');
@@ -431,31 +551,15 @@ function setupEventListeners() {
         }
     });
 
+    if (btnAdminSettings) {
+        btnAdminSettings.addEventListener('click', () => {
+            if (isAdmin) openMasterSettings();
+        });
+    }
+
     // Edit Header & Tema (Klik Header saat Admin Mode)
     document.querySelector('.header-content').addEventListener('click', () => {
-        if (isAdmin) {
-            // Buka Master Settings Modal
-            let cleanTitle = document.getElementById('header-title-text').innerHTML.replace(/ <i class="fa-solid fa-pen".*<\/i>/, '');
-            document.getElementById('master-header-title').value = cleanTitle;
-            document.getElementById('master-header-desc').value = document.getElementById('header-desc-text').textContent;
-            
-            const footerEl = document.getElementById('footer-text');
-            document.getElementById('master-footer-text').value = footerEl ? footerEl.innerHTML : '';
-            
-            document.getElementById('master-primary-color').value = portalTheme.primary || '#3b82f6';
-            document.getElementById('master-header-color').value = portalTheme.header || '#1e293b';
-            
-            if (portalTheme.bgImage) {
-                document.getElementById('bg-pos-controls').classList.remove('hidden');
-                document.getElementById('master-bg-pos-y').value = portalTheme.bgPosY !== undefined ? portalTheme.bgPosY : 0;
-                document.getElementById('master-bg-pos-x').value = portalTheme.bgPosX !== undefined ? portalTheme.bgPosX : 50;
-                document.getElementById('master-bg-scale').value = portalTheme.bgScale !== undefined ? portalTheme.bgScale : 100;
-            } else {
-                document.getElementById('bg-pos-controls').classList.add('hidden');
-            }
-            
-            document.getElementById('master-settings-modal').classList.remove('hidden');
-        }
+        if (isAdmin) openMasterSettings();
     });
 
     // Password Modal
@@ -466,6 +570,17 @@ function setupEventListeners() {
     document.getElementById('admin-password').addEventListener('keypress', (e) => {
         if (e.key === 'Enter') authenticateAdmin();
     });
+
+    // Form Preview Sync
+    document.getElementById('form-icon').addEventListener('input', updateFormPreview);
+    document.getElementById('form-color').addEventListener('input', updateFormPreview);
+    const colorPicker = document.getElementById('form-color-picker');
+    if (colorPicker) {
+        colorPicker.addEventListener('input', (e) => {
+            document.getElementById('form-color').value = e.target.value;
+            updateFormPreview();
+        });
+    }
 
     // Master Settings Modal
     document.getElementById('btn-cancel-master').addEventListener('click', () => {
@@ -481,9 +596,8 @@ function setupEventListeners() {
         reader.onload = function(event) {
             const img = new Image();
             img.onload = function() {
-                // Compress image using canvas
                 const canvas = document.createElement('canvas');
-                const MAX_WIDTH = 1000; // max width for background
+                const MAX_WIDTH = 1000;
                 const scaleSize = MAX_WIDTH / img.width;
                 canvas.width = MAX_WIDTH;
                 canvas.height = img.height * scaleSize;
@@ -491,12 +605,10 @@ function setupEventListeners() {
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                 
-                // Convert to base64 with 0.6 quality to keep size small
                 const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
                 document.getElementById('master-bg-base64').value = dataUrl;
                 document.getElementById('bg-pos-controls').classList.remove('hidden');
                 
-                // Preview instantly
                 const bgContainer = document.getElementById('app-bg-container');
                 const bgImage = document.getElementById('app-bg-image');
                 if (bgContainer && bgImage) {
@@ -505,7 +617,7 @@ function setupEventListeners() {
                 }
             };
             img.src = event.target.result;
-        }
+        };
         reader.readAsDataURL(file);
     });
     
@@ -547,6 +659,7 @@ function setupEventListeners() {
             document.getElementById('master-bg-pos-x').value = 50;
             document.getElementById('master-bg-scale').value = 100;
         }
+        showToast('Foto latar dihapus (klik Simpan Perubahan)', 'info');
     });
 
     document.getElementById('btn-submit-master').addEventListener('click', () => {
@@ -554,7 +667,6 @@ function setupEventListeners() {
         const desc = document.getElementById('master-header-desc').value || 'Kumpulan akses cepat...';
         const footerText = document.getElementById('master-footer-text').value || '&copy; 2026 Smandacis';
         
-        // Save Theme
         portalTheme.primary = document.getElementById('master-primary-color').value;
         portalTheme.header = document.getElementById('master-header-color').value;
         const newBg = document.getElementById('master-bg-base64').value;
@@ -575,28 +687,29 @@ function setupEventListeners() {
         localStorage.setItem('school_portal_colors', JSON.stringify(portalTheme));
         applyGlobalTheme();
         
-        // Save to Firebase
         if (database && !firebaseConfig.databaseURL.includes("dummy-preview-only")) {
             Promise.all([
                 database.ref('settings/header').set({ title, desc }),
                 database.ref('settings/footer').set({ text: footerText }),
                 database.ref('settings/theme').set(portalTheme)
             ]).then(() => {
-                document.getElementById('header-title-text').innerHTML = title + ' <i class="fa-solid fa-pen" style="font-size: 0.8rem; margin-left: 0.5rem; color: rgba(255,255,255,0.7);"></i>';
+                document.getElementById('header-title-text').innerHTML = title + ' <i class="fa-solid fa-pen" style="font-size: 0.8rem; margin-left: 0.5rem; opacity: 0.7;"></i>';
                 document.getElementById('master-settings-modal').classList.add('hidden');
-            }).catch(e => alert("Gagal menyimpan pengaturan: " + e.message));
+                showToast('Pengaturan global berhasil disimpan', 'success');
+            }).catch(e => showToast("Gagal menyimpan: " + e.message, 'error'));
         } else {
-            document.getElementById('header-title-text').innerHTML = title + ' <i class="fa-solid fa-pen" style="font-size: 0.8rem; margin-left: 0.5rem; color: rgba(255,255,255,0.7);"></i>';
+            document.getElementById('header-title-text').innerHTML = title + ' <i class="fa-solid fa-pen" style="font-size: 0.8rem; margin-left: 0.5rem; opacity: 0.7;"></i>';
             document.getElementById('header-desc-text').textContent = desc;
             const footerEl = document.getElementById('footer-text');
             if (footerEl) footerEl.innerHTML = footerText;
             document.getElementById('master-settings-modal').classList.add('hidden');
+            showToast('Pengaturan disimpan (mode preview)', 'success');
         }
     });
 
     document.getElementById('btn-logout-admin').addEventListener('click', () => {
         document.getElementById('master-settings-modal').classList.add('hidden');
-        document.getElementById('btn-admin-toggle').click(); // Trigger fungsi logout di atas
+        document.getElementById('btn-admin-toggle').click();
     });
 
     // Form Modal Apps
@@ -606,8 +719,8 @@ function setupEventListeners() {
     document.getElementById('btn-submit-form').addEventListener('click', saveAppForm);
     document.getElementById('btn-delete-app').addEventListener('click', () => {
         appFormModal.classList.add('hidden');
-        document.getElementById('delete-app-id').value = document.getElementById('form-id').value;
-        deleteModal.classList.remove('hidden');
+        const id = document.getElementById('form-id').value;
+        deleteApp(id);
     });
 
     // Delete Modal
@@ -623,8 +736,8 @@ function setupEventListeners() {
             database.ref('apps/' + id).remove();
         }
         deleteModal.classList.add('hidden');
+        showToast('Aplikasi berhasil dihapus', 'success');
     });
-
 
     // Construction Close
     document.getElementById('btn-close-construction').addEventListener('click', () => {
@@ -638,6 +751,36 @@ function setupEventListeners() {
         localStorage.setItem('school_portal_theme', isDark ? 'dark' : 'light');
         themeToggle.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
     });
+
+    // Mobile Bottom Navigation
+    const mobHome = document.getElementById('mob-nav-home');
+    const mobSearch = document.getElementById('mob-nav-search');
+    const mobTheme = document.getElementById('mob-nav-theme');
+    const mobAdmin = document.getElementById('mob-nav-admin');
+
+    if (mobHome) {
+        mobHome.addEventListener('click', () => {
+            if (searchInput && searchInput.value) {
+                searchQuery = '';
+                searchInput.value = '';
+                if (btnClearSearch) btnClearSearch.classList.add('hidden');
+                renderApps();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+    if (mobSearch && searchInput) {
+        mobSearch.addEventListener('click', () => {
+            searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => searchInput.focus(), 250);
+        });
+    }
+    if (mobTheme) {
+        mobTheme.addEventListener('click', () => themeToggle.click());
+    }
+    if (mobAdmin) {
+        mobAdmin.addEventListener('click', () => btnAdminToggle.click());
+    }
 }
 
 init();
