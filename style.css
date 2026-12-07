@@ -283,9 +283,9 @@ body.dark-theme .os-pill-btn {
 }
 
 .clock-widget {
-    background: var(--glass-bg-strong);
-    border: 1px solid var(--glass-border);
-    color: var(--text-main);
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
     padding: 0.65rem 1rem;
     border-radius: 18px;
     display: flex;
@@ -313,9 +313,9 @@ body.dark-theme .os-pill-btn {
     font-weight: 700;
     padding: 0.22rem 0.6rem;
     border-radius: 999px;
-    background: rgba(0, 122, 255, 0.12);
-    border: 1px solid rgba(0, 122, 255, 0.22);
-    color: var(--primary);
+    background: rgba(56, 189, 248, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    color: #e0f2fe;
     white-space: nowrap;
 }
 
@@ -328,7 +328,7 @@ body.dark-theme .greeting-pill {
 .date-text {
     margin-top: 0;
     font-size: 0.74rem;
-    color: var(--text-muted);
+    color: rgba(255, 255, 255, 0.82);
     font-weight: 600;
     text-align: right;
     white-space: nowrap;
