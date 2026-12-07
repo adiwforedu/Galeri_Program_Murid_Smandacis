@@ -283,41 +283,57 @@ body.dark-theme .os-pill-btn {
 }
 
 .clock-widget {
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(12, 74, 110, 0.65));
-    border-color: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-}
-
-.clock-row {
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    padding: 0.65rem 1rem;
+    border-radius: 18px;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
 }
 
+.clock-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
 #clock-display {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 2.5rem;
+    font-size: 1.35rem;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     line-height: 1;
 }
 
 .greeting-pill {
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.3rem 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.22rem 0.6rem;
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.22);
-    border: 1px solid rgba(56, 189, 248, 0.4);
+    background: rgba(0, 122, 255, 0.12);
+    border: 1px solid rgba(0, 122, 255, 0.22);
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+body.dark-theme .greeting-pill {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.35);
     color: #e0f2fe;
 }
 
 .date-text {
-    margin-top: 0.4rem;
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.82);
-    font-weight: 500;
+    margin-top: 0;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* Identity Widget */
@@ -374,7 +390,7 @@ body.dark-theme .school-chip {
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 1.35rem;
     font-weight: 800;
-    color: var(--text-main);
+    color: var(--primary);
     line-height: 1.25;
 }
 
@@ -737,8 +753,27 @@ body.dark-theme .school-chip {
         gap: 1.1rem;
     }
 
+    .clock-widget {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.15rem 1.25rem;
+        border-radius: 24px;
+    }
+
+    .clock-row {
+        width: 100%;
+        justify-content: space-between;
+        align-items: baseline;
+    }
+
     #clock-display {
-        font-size: 3rem;
+        font-size: 2.6rem;
+    }
+
+    .date-text {
+        margin-top: 0.35rem;
+        font-size: 0.84rem;
+        text-align: left;
     }
 
     .apps-grid {
