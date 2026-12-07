@@ -33,7 +33,7 @@
     <nav class="os-topbar">
         <div class="topbar-brand">
             <div class="brand-badge">
-                <i class="fa-solid fa-graduation-cap"></i>
+                <img id="brand-logo-img" src="logo-smandacis.png" alt="Logo SMAN 2 Ciamis" />
             </div>
             <div class="brand-text">
                 <span class="brand-name">SMANDACIS</span>
@@ -276,6 +276,18 @@
                         <input type="color" id="master-header-color" />
                         <label for="master-header-color">Warna Header</label>
                     </div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h4>Logo Sekolah</h4>
+                <div class="form-group">
+                    <input type="file" id="master-logo-file" accept="image/*" class="file-input-modern" />
+                    <p class="form-hint">Unggah logo sekolah baru. Kosongkan untuk memakai logo bawaan.</p>
+                    <input type="hidden" id="master-logo-base64" />
+                    <button id="btn-clear-logo" class="btn-secondary btn-sm mt-2" type="button">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Logo Bawaan
+                    </button>
                 </div>
             </div>
 

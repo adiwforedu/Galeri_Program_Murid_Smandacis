@@ -42,6 +42,10 @@ const btnClearSearch = document.getElementById('btn-clear-search');
 const searchEmptyState = document.getElementById('search-empty-state');
 
 function init() {
+    if (searchInput) {
+        searchInput.value = '';
+        searchQuery = '';
+    }
     loadGlobalTheme();
     initTheme();
     startClock();
@@ -161,6 +165,11 @@ function loadGlobalSettings() {
 function applyGlobalTheme() {
     document.documentElement.style.setProperty('--primary', portalTheme.primary || '#007aff');
     document.documentElement.style.setProperty('--header-bg', portalTheme.header || '#0f172a');
+
+    const brandLogo = document.getElementById('brand-logo-img');
+    if (brandLogo) {
+        brandLogo.src = portalTheme.logoImage || 'logo-smandacis.png';
+    }
     
     const bgContainer = document.getElementById('app-bg-container');
     const bgImage = document.getElementById('app-bg-image');
@@ -587,6 +596,45 @@ function setupEventListeners() {
         document.getElementById('master-settings-modal').classList.add('hidden');
     });
 
+    // Image processing for school logo
+    const logoFileInput = document.getElementById('master-logo-file');
+    if (logoFileInput) {
+        logoFileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 200;
+                    const scale = Math.min(MAX_SIZE / img.width, MAX_SIZE / img.height, 1);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL('image/png');
+                    document.getElementById('master-logo-base64').value = dataUrl;
+                    const brandLogo = document.getElementById('brand-logo-img');
+                    if (brandLogo) brandLogo.src = dataUrl;
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    const btnClearLogo = document.getElementById('btn-clear-logo');
+    if (btnClearLogo) {
+        btnClearLogo.addEventListener('click', () => {
+            if (logoFileInput) logoFileInput.value = '';
+            document.getElementById('master-logo-base64').value = '';
+            const brandLogo = document.getElementById('brand-logo-img');
+            if (brandLogo) brandLogo.src = 'logo-smandacis.png';
+            showToast('Logo direset ke bawaan (klik Simpan Perubahan)', 'info');
+        });
+    }
+
     // Image processing for background
     document.getElementById('master-bg-file').addEventListener('change', function(e) {
         const file = e.target.files[0];
@@ -669,6 +717,10 @@ function setupEventListeners() {
         
         portalTheme.primary = document.getElementById('master-primary-color').value;
         portalTheme.header = document.getElementById('master-header-color').value;
+        const newLogo = document.getElementById('master-logo-base64') ? document.getElementById('master-logo-base64').value : undefined;
+        if (newLogo !== undefined) {
+            portalTheme.logoImage = newLogo === '' ? null : newLogo;
+        }
         const newBg = document.getElementById('master-bg-base64').value;
         if (newBg !== undefined) {
             if (newBg === '') {
