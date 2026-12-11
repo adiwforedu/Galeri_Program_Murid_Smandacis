@@ -884,6 +884,19 @@ body.dark-theme .school-chip {
     margin: 0.5rem 0 1.25rem;
 }
 
+.viewer-help-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    background: var(--header-bg);
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.8rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    flex-wrap: wrap;
+}
+
 /* =========================================
    MODALS & ADMIN FORMS
    ========================================= */

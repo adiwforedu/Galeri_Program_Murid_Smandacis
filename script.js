@@ -45,6 +45,11 @@ function init() {
     if (searchInput) {
         searchInput.value = '';
         searchQuery = '';
+        setTimeout(() => {
+            if (!searchQuery && searchInput.value) {
+                searchInput.value = '';
+            }
+        }, 150);
     }
     loadGlobalTheme();
     initTheme();
@@ -331,30 +336,41 @@ function renderApps(append = false) {
     }
 }
 
+function normalizeEmbedUrl(rawUrl) {
+    let finalUrl = rawUrl.trim();
+    // Auto-convert Looker Studio & Data Studio URLs to embed mode
+    if ((finalUrl.includes('lookerstudio.google.com') || finalUrl.includes('datastudio.google.com')) && finalUrl.includes('/reporting/') && !finalUrl.includes('/embed/')) {
+        finalUrl = finalUrl.replace('/reporting/', '/embed/reporting/');
+    }
+    return finalUrl;
+}
+
 function openApp(app) {
     if (!app.url || app.url === '#' || app.url.includes('example.com') || app.url.includes('dummy')) {
         document.getElementById('construction-modal').classList.remove('hidden');
         return;
     }
-    
-    let finalUrl = app.url;
-    
-    // Auto-convert Looker Studio & Data Studio URLs to embed mode to bypass X-Frame-Options
-    if ((finalUrl.includes('lookerstudio.google.com') || finalUrl.includes('datastudio.google.com')) && finalUrl.includes('/reporting/') && !finalUrl.includes('/embed/')) {
-        finalUrl = finalUrl.replace('/reporting/', '/embed/reporting/');
-    }
-    
-    appIframe.src = finalUrl;
+
+    const finalUrl = normalizeEmbedUrl(app.url);
+    const fallbackEl = document.getElementById('iframe-fallback');
+    const fallbackLink = document.getElementById('fallback-link');
+    const externalBtn = document.getElementById('btn-open-external');
+    const viewerTabBtn = document.getElementById('viewer-tab-btn');
+
     viewerTitle.textContent = app.name;
-    document.getElementById('btn-open-external').href = finalUrl;
+    if (externalBtn) externalBtn.href = app.url;
+    if (fallbackLink) fallbackLink.href = app.url;
+    if (viewerTabBtn) viewerTabBtn.href = app.url;
+    if (fallbackEl) fallbackEl.classList.add('hidden');
+
     portalView.classList.add('hidden');
     viewerView.classList.remove('hidden');
-    document.getElementById('iframe-fallback').classList.add('hidden');
-    
+
     appIframe.onerror = function() {
-        document.getElementById('fallback-link').href = finalUrl;
-        document.getElementById('iframe-fallback').classList.remove('hidden');
+        if (fallbackEl) fallbackEl.classList.remove('hidden');
     };
+
+    appIframe.src = finalUrl;
 }
 
 function updateFormPreview() {
